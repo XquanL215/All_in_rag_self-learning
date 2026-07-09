@@ -1,12 +1,14 @@
-from unstructured.partition.auto import partition
+from unstructured.partition.pdf import partition_pdf
 
 # PDF文件路径
-pdf_path = "../../data/C2/pdf/rag.pdf"
+# pdf_path = "../../data/C2/pdf/rag.pdf"
+pdf_path = "../../data/C2/pdf/trail.pdf"
 
 # 使用Unstructured加载并解析PDF文档
-elements = partition(
+elements = partition_pdf(
     filename=pdf_path,
-    content_type="application/pdf"
+    content_type="application/pdf",
+    strategy="hi_res"
 )
 
 # 打印解析结果
@@ -17,9 +19,18 @@ from collections import Counter
 types = Counter(e.category for e in elements)
 print(f"元素类型: {dict(types)}")
 
-# 显示所有元素
-print("\n所有元素:")
+# # 显示所有元素
+# print("\n所有元素:")
+# for i, element in enumerate(elements, 1):
+#     print(f"Element {i} ({element.category}):")
+#     print(element)
+#     print("=" * 60)
+
+#显示第一类元素
+print("\n第一类元素:")
 for i, element in enumerate(elements, 1):
-    print(f"Element {i} ({element.category}):")
-    print(element)
-    print("=" * 60)
+    if element.category == "Title":
+        print(f"Element {i} ({element.category}):")
+        print(element)
+        print("=" * 60)
+    

@@ -56,13 +56,24 @@ class IndexConstructionModule:
         if not chunks:
             raise ValueError("文档块列表不能为空")
         
-        # 构建FAISS向量存储
-        self.vectorstore = FAISS.from_documents(
-            documents=chunks,
-            embedding=self.embeddings
+        # 提取文本内容
+        texts = [chunk.page_content for chunk in chunks]
+        metadatas = [chunk.metadata for chunk in chunks]
+    
+        # 构建FAISS向量索引
+        self.vectorstore = FAISS.from_texts(
+            texts=texts,
+            embedding=self.embeddings,
+            metadatas=metadatas
         )
+
+        # # 构建FAISS向量存储
+        # self.vectorstore = FAISS.from_documents(
+        #     documents=chunks,
+        #     embedding=self.embeddings
+        # )
         
-        logger.info(f"向量索引构建完成，包含 {len(chunks)} 个向量")
+        # logger.info(f"向量索引构建完成，包含 {len(chunks)} 个向量")
         return self.vectorstore
     
     def add_documents(self, new_chunks: List[Document]):

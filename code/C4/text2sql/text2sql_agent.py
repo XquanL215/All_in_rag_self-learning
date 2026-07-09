@@ -171,6 +171,7 @@ class SimpleText2SQLAgent:
             
             # 获取所有表名
             cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            #sqlite_master：SQLite 内置系统表，存储库内所有表、视图、索引元数据；
             tables = cursor.fetchall()
             
             table_info = []
@@ -179,6 +180,7 @@ class SimpleText2SQLAgent:
                 
                 # 获取表结构
                 cursor.execute(f"PRAGMA table_info({table_name})")
+                #SQLite 专属指令，查询单张表字段详情，每条字段返回一条元组，元组有固定下标含义
                 columns = cursor.fetchall()
                 
                 table_info.append({

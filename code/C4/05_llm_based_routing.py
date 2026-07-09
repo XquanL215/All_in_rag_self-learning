@@ -21,6 +21,11 @@ cantonese_prompt = ChatPromptTemplate.from_template(
 )
 cantonese_chain = cantonese_prompt | llm | StrOutputParser()
 
+power_prompt = ChatPromptTemplate.from_template(
+    "你是一位减脂菜大厨。请用经典的减脂增肌做法，回答关于「{question}」的问题。"
+)
+power_chain = power_prompt | llm | StrOutputParser()
+
 # 定义备用通用链
 general_prompt = ChatPromptTemplate.from_template(
     "你是一个美食助手。请回答关于「{question}」的问题。"
@@ -30,7 +35,7 @@ general_chain = general_prompt | llm | StrOutputParser()
 
 # 2. 创建路由链
 classifier_prompt = ChatPromptTemplate.from_template(
-    """根据用户问题中提到的菜品，将其分类为：['川菜', '粤菜', 或 '其他']。
+    """根据用户问题中提到的菜品，将其分类为：['川菜', '粤菜', '减脂菜', 或 '其他']。
     不要解释你的理由，只返回一个单词的分类结果。
     问题: {question}"""
 )
@@ -40,6 +45,7 @@ classifier_chain = classifier_prompt | llm | StrOutputParser()
 router_branch = RunnableBranch(
     (lambda x: "川菜" in x["topic"], sichuan_chain),
     (lambda x: "粤菜" in x["topic"], cantonese_chain),
+    (lambda x: "减脂菜" in x["topic"], power_chain),
     general_chain  # 默认选项
 )
 
@@ -52,7 +58,8 @@ print("完整的路由链创建成功。\n")
 demo_questions = [
     {"question": "麻婆豆腐怎么做？"},      # 应该路由到川菜
     {"question": "白切鸡的正宗做法是什么？"}, # 应该路由到粤菜
-    {"question": "番茄炒蛋需要放糖吗？"}      # 应该路由到其他
+    {"question": "番茄炒蛋需要放糖吗？"},    # 应该路由到其他
+    {"question": "如何做牛肉西兰花？"} 
 ]
 
 for i, item in enumerate(demo_questions, 1):

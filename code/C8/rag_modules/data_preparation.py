@@ -99,7 +99,7 @@ class DataPreparationModule:
             doc: 需要增强元数据的文档
         """
         file_path = Path(doc.metadata.get('source', ''))
-        path_parts = file_path.parts
+        path_parts = file_path.parts #返回一个元组，元组中的元素是文件路径的各个部分
         
         # 提取菜品分类
         doc.metadata['category'] = '其他'
@@ -109,7 +109,9 @@ class DataPreparationModule:
                 break
         
         # 提取菜品名称
-        doc.metadata['dish_name'] = file_path.stem
+        doc.metadata['dish_name'] = file_path.stem # 取出文件名称（不包含扩展名）
+        #file_path.stem 白灼虾
+        #file_path.name 白灼虾.md
 
         # 分析难度等级
         content = doc.page_content
@@ -129,12 +131,12 @@ class DataPreparationModule:
     @classmethod
     def get_supported_categories(cls) -> List[str]:
         """对外提供支持的分类标签列表"""
-        return cls.CATEGORY_LABELS
+        return cls.CATEGORY_LABELS #入参 cls：代表当前这个类；读取类内部提前定义好的分类常量列表
 
     @classmethod
     def get_supported_difficulties(cls) -> List[str]:
         """对外提供支持的难度标签列表"""
-        return cls.DIFFICULTY_LABELS
+        return cls.DIFFICULTY_LABELS #读取类内部提前定义好的分类常量列表，比如：['非常简单', '简单', '中等', '困难', '非常困难']
     
     def chunk_documents(self) -> List[Document]:
         """

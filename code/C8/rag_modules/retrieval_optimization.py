@@ -128,7 +128,7 @@ class RetrievalOptimizationModule:
             doc_objects[doc_id] = doc
 
             # RRF公式: 1 / (k + rank)
-            rrf_score = 1.0 / (k + rank + 1)
+            rrf_score = 1.0 / (k + rank + 1)  # rank是从0开始的索引，所以需要rank+1
             doc_scores[doc_id] = doc_scores.get(doc_id, 0) + rrf_score
 
             logger.debug(f"向量检索 - 文档{rank+1}: RRF分数 = {rrf_score:.4f}")

@@ -6,6 +6,7 @@ from langchain.retrievers.self_query.base import SelfQueryRetriever
 from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 import logging
+import requests
 
 logging.basicConfig(level=logging.INFO)
 
@@ -42,6 +43,9 @@ except Exception as e:
 if not bili:
     print("没有成功加载任何视频，程序退出")
     exit()
+
+#print docs
+print(bili)
 
 # 2. 创建向量存储
 embed_model = HuggingFaceEmbeddings(model_name="BAAI/bge-small-zh-v1.5")

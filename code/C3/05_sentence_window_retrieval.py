@@ -13,6 +13,7 @@ Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en")
 documents = SimpleDirectoryReader(
     input_files=["../../data/C3/pdf/IPCC_AR6_WGII_Chapter03.pdf"]
 ).load_data()
+print(f"文档数量: {len(documents)}")
 
 # 3. 创建节点与构建索引
 # 3.1 句子窗口索引
@@ -23,11 +24,13 @@ node_parser = SentenceWindowNodeParser.from_defaults(
 )
 sentence_nodes = node_parser.get_nodes_from_documents(documents)
 sentence_index = VectorStoreIndex(sentence_nodes)
+print("sentence_index构建成功")
 
 # 3.2 常规分块索引 (基准)
 base_parser = SentenceSplitter(chunk_size=512)
 base_nodes = base_parser.get_nodes_from_documents(documents)
 base_index = VectorStoreIndex(base_nodes)
+print("base_index构建成功")
 
 # 4. 构建查询引擎
 sentence_query_engine = sentence_index.as_query_engine(

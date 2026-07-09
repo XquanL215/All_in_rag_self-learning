@@ -11,6 +11,7 @@ from langchain_community.chat_models.moonshot import MoonshotChat
 from langchain_core.documents import Document
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
+from langchain_openai import ChatOpenAI
 
 logger = logging.getLogger(__name__)
 
@@ -36,15 +37,27 @@ class GenerationIntegrationModule:
         """初始化大语言模型"""
         logger.info(f"正在初始化LLM: {self.model_name}")
 
-        api_key = os.getenv("MOONSHOT_API_KEY")
-        if not api_key:
-            raise ValueError("请设置 MOONSHOT_API_KEY 环境变量")
+        # api_key = os.getenv("MOONSHOT_API_KEY")
+        # if not api_key:
+        #     raise ValueError("请设置 MOONSHOT_API_KEY 环境变量")
 
-        self.llm = MoonshotChat(
-            model=self.model_name,
+        # self.llm = MoonshotChat(
+        #     model=self.model_name,
+        #     temperature=self.temperature,
+        #     max_tokens=self.max_tokens,
+        #     moonshot_api_key=api_key
+        # )
+
+        api_key = os.getenv("DEEPSEEK_API_KEY")
+        if not api_key:
+            raise ValueError("请设置 DEEPSEEK_API_KEY 环境变量")
+
+        self.llm = ChatOpenAI(
+            model="deepseek-chat",
             temperature=self.temperature,
             max_tokens=self.max_tokens,
-            moonshot_api_key=api_key
+            api_key=api_key,
+            base_url="https://api.deepseek.com"
         )
         
         logger.info("LLM初始化完成")
@@ -76,7 +89,7 @@ class GenerationIntegrationModule:
 
         # 使用LCEL构建链
         chain = (
-            {"question": RunnablePassthrough(), "context": lambda _: context}
+            {"question": RunnablePassthrough(), "context": lambda _: context}    #不管上游用户输入了什么，固定填充本次检索得到的上下文。为什么不用RunnablePassthrough:context 不是上游输入带过来的数据，是代码提前检索、拼接好的固定变量，和用户输入无关，因此不能透传，只能用 lambda 常量绑定写法，把固定上下文注入 prompt。
             | prompt
             | self.llm
             | StrOutputParser()
@@ -239,6 +252,12 @@ class GenerationIntegrationModule:
 
         result = chain.invoke(query).strip().lower()
 
+# 调用chain.invoke(用户问题字符串)，输入是一段纯文本；
+# RunnablePassthrough包装成{"query": 用户问题}字典；
+# prompt 模板用这个字典填充占位符，生成完整 prompt；
+# 完整 prompt 传给self.llm，大模型按要求返回分类结果文本；
+# 续加StrOutputParser，还会把 LLM 的 Message 对象提取成纯字符串
+
         # 确保返回有效的路由类型
         if result in ['list', 'detail', 'general']:
             return result
@@ -273,6 +292,15 @@ class GenerationIntegrationModule:
             return f"为您推荐以下菜品：\n" + "\n".join([f"{i+1}. {name}" for i, name in enumerate(dish_names)])
         else:
             return f"为您推荐以下菜品：\n" + "\n".join([f"{i+1}. {name}" for i, name in enumerate(dish_names[:3])]) + f"\n\n还有其他 {len(dish_names)-3} 道菜品可供选择。"
+
+
+
+#流式输出 传统输出为：response = chain.invoke(query)
+                  # return response
+# LLM 开启SSE 流式传输，模型每生成一小段文字（token 块 chunk），立刻实时下发；
+# stream() 返回一个可迭代对象，循环里每次拿到一小段文本；
+# yield chunk 是生成器语法，把片段实时抛出给前端 / 调用方；
+# 用户打字机效果逐字实时展示，不用等全部生成完成，交互更顺滑。
 
     def generate_basic_answer_stream(self, query: str, context_docs: List[Document]):
         """

@@ -15,6 +15,7 @@ def send_messages(messages, tools=None):
         tools=tools,
         tool_choice="auto",  # 让模型自主决定是否调用工具
     )
+    print(response)
     return response.choices[0].message
 
 # 1. 定义工具（函数）的 Schema
@@ -46,6 +47,7 @@ message = send_messages(messages, tools=tools)
 # 2. 执行工具，并将结果返回模型
 if message.tool_calls:
     print("--- 模型发起了工具调用 ---")
+    print(message.tool_calls)
     tool_call = message.tool_calls[0]
     function_info = tool_call.function
     print(f"工具名称: {function_info.name}")
